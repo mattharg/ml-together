@@ -1,0 +1,19 @@
+# environments
+.venv/
+__pycache__/
+*.py[cod]
+
+# notebooks
+.ipynb_checkpoints/
+
+# data (too large / not code)
+data/raw/
+data/processed/
+
+# secrets and local config
+.env
+
+# OS/editor cruft
+.DS_Store
+*.swp
+

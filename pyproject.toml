@@ -1,0 +1,23 @@
+[project]
+name = "ml-together"
+version = "0.1.0"
+description = "Getting started with Python and ML"
+readme = "README.md"
+authors = [
+    { name = "mattharg", email = "mattharg@itchy.studio" }
+]
+requires-python = ">=3.12"
+dependencies =  [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scikit-learn",
+    "jupyterlab",
+    "ipykernel",
+    "seaborn>=0.13.2",
+]
+
+[dependency-groups]
+dev = [
+    "nbconvert>=7.18.0",
+]

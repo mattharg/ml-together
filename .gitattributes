@@ -1,0 +1,6 @@
+* text=auto
+
+*.ipynb diff=nbdime merge=nbdime
+*.png binary
+*.parquet binary
+
