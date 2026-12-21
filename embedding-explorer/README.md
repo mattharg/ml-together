@@ -106,8 +106,6 @@ Change `model_name` and re-run `ingest.py` to compare models. Ask `scripts/docto
 
 Keyword search catches things semantic search would miss (an author name, a method acronym). Vector search catches things keyword search misses (a query about "machine learning tools" when the paper says "we introduce a new framework for ..."). The hybrid is where most real work happens.
 
-
-```markdown
 ## Comparing models
 
 Change `model_name` in `config.yaml` and re-run ingest to embed with a different model:
