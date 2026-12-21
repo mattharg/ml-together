@@ -1,3 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated data
+data/*.duckdb
+data/*.duckdb.wal
+*.parquet
+
+# Models
+.models/
+
+# OS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
 # environments
 .venv/
 __pycache__/

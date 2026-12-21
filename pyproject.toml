@@ -21,3 +21,8 @@ dependencies =  [
 dev = [
     "nbconvert>=7.18.0",
 ]
+
+[tool.uv.workspace]
+members = [
+    "embedding-explorer",
+]

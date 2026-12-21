@@ -23,5 +23,14 @@ python -m ipykernel install --user --name ml-together --display-name "Python (ml
 uv run jupyter lab
 ```
 
+## Embedding Explorer - Design Background
+
+*DuckDB* is the system of record (metadata + vectors in one file); 
+
+*Python modules* own fetch/embed/store; and the 
+
+*notebook* is only for exploration
+
+
 
 

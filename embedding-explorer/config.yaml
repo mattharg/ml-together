@@ -1,0 +1,25 @@
+db_path: data/embeddings.duckdb
+
+embedding:
+  # fastembed model id -> change me to compare models later
+  model_name: BAAI/bge-small-en-v1.5
+  batch_size: 32
+  normalize: true          # L2-normalize -> dot product == cosine
+
+retrieval:
+  text_field: abstract     # which metadata field to search (abstract | title | abstract+title)
+  vector_weight: 0.7
+  candidate_pool_size: 64  # docs fetched for keyword stage
+  bm25_weight: 0.3
+
+models:
+  - BAAI/bge-small-en-v1.5
+  - BAAI/bge-base-en-v1.5
+  - intfloat/multilingual-e5-small
+  # - snowflake/snowflake-arctic-embed-xs
+
+seeds:
+  - "low-rank adaptation of large language models"
+  - "quantized fine-tuning of large language models"
+  - "parameter-efficient fine-tuning"
+
