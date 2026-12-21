@@ -32,12 +32,12 @@ for r in search.vector_search('low rank adaptation of large language models', k=
 "
 `
 
-## Layout
+## Directory Layout
 
 ```
 embx/
-  arxiv.py     Atom API client, rate-limited
-  embed.py    fastembed backend, L2-normalized output
+  arxiv.py   Atom API client, rate-limited
+  embed.py   fastembed backend, L2-normalized output
   db.py      DuckDB schema and upserts
   search.py  vector / keyword / hybrid search
 scripts/
@@ -46,17 +46,17 @@ scripts/
 notebooks/
   01_poc.py  interactive exploration
 data/
-  embeddings.duckdb  created on first ingest
-config.yaml           model names, seeds, retrieval weights
+  embeddings.duckdb  created on first ingest.  Not stored in the repo.
+config.yaml  model names, seeds, retrieval weights
 ```
 
 ## Schema
 
 ```
-table	contents
-docs.documents	one row per paper: id, title, abstract, authors, categories, timestamps
-docs.chunks	reserved for section-level chunking (not populated yet)
-vectors.embeddings	doc_id → FLOAT[384], keyed by (doc_id, model)
+Table	               Contents
+docs.documents	       one row per paper: id, title, abstract, authors, categories, timestamps
+docs.chunks            reserved for section-level chunking (not populated yet)
+vectors.embeddings	   doc_id → FLOAT[384], keyed by (doc_id, model)
 ```
 
 ## Configuration
@@ -69,15 +69,15 @@ db_path: data/embeddings.duckdb
 embedding:
   model_name: BAAI/bge-small-en-v1.5
   batch_size: 32
-  normalize: true
+  normalize:  true
 
 seeds:
-  - "low-rank adaptation of large language models"
+  - "low-rank adaptation   of large language models"
   - "quantized fine-tuning of large language models"
 
 ```
 
-Change model_name and re-run ingest.py to compare models. Ask scripts/doctor.py for the list of ids fastembed will accept.
+Change `model_name` and re-run `ingest.py` to compare models. Ask `scripts/doctor.py` for the list of ids fastembed will accept.
 
 ## Search Modes
 
