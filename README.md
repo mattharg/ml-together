@@ -1,3 +1,19 @@
+# ml-together
+
+A collection of ML experiments and tools.
+
+## Projects
+
+- **embedding-explorer** — semantic search over arXiv abstracts
+- more comming
+
+There is also a bit of a demo small project at this repos root.
+
+## Quick start
+
+Each project has its own README with setup instructions.
+
+
 ## Getting started
 
 ### If you use uv

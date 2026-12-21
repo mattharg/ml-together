@@ -10,6 +10,8 @@ dependencies = [
     "duckdb>=1.2",
     "fastembed>=0.10.0",
     "httpx>=0.29.0",
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
@@ -21,4 +23,9 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "jupytext>=1.19.8",
+]
 
