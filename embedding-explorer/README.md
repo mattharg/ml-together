@@ -27,16 +27,16 @@ No server, no API key, no GPU.
 
 ## Quickstart
 
-### install deps
+### Install deps
 `uv sync`
 
-### validate the stack (~1s, no network)
+### Validate the stack (~1s, no network)
 `uv run python scripts/doctor.py`
 
-### fetch 30 papers and embed them (~15s)
+### Fetch 30 papers and embed them (~15s)
 `uv run python scripts/ingest.py`
 
-### query it
+### Query it
 `
 uv run python -c "
 from embx import search
@@ -70,13 +70,11 @@ config.yaml  model names, seeds, retrieval weights
 ## Schema
 
 
-```markdown
 | Table | Contents |
 |---|---|
 | `docs.documents` | one row per paper: id, title, abstract, authors, categories, timestamps |
 | `docs.chunks` | reserved for section-level chunking (not populated yet) |
 | `vectors.embeddings` | `doc_id` → `FLOAT[384]`, keyed by `(doc_id, model)` |
-```
 
 ## Configuration
 
