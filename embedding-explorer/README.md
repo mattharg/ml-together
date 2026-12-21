@@ -127,12 +127,7 @@ for model in ["BAAI/bge-small-en-v1.5", "BAAI/bge-base-en-v1.5"]:
 ```
 
 If the rankings diverge, you've found a model that's better (or worse) for your use case.
-```
 
----
-
-
-```markdown
 ## The notebook
 
 `notebooks/01_poc.py` is an interactive proof of concept:
@@ -154,10 +149,5 @@ uv run jupyter lab notebooks/01_poc.ipynb
 - **DuckDB** has no cosine_similarity and no fixed-size array type. It has FLOAT[] and list_dot_product. Scoring in numpy is version-proof; the SQL list-math functions have changed name between releases.
 - **dict.get(key, default)** doesn't catch an explicit None. If a config key exists but is None, you get None, not the default. Normalize in __post_init__ instead.
 - **macOS ships BSD grep**, which has no -P. grep -rlP '\xc2\xa0' file 2>/dev/null fails silently and looks like "no matches."
-
-
-
-
-
 
 
