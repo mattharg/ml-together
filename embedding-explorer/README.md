@@ -14,24 +14,26 @@ No server, no API key, no GPU.
 
 ## Quickstart
 
-```bash
-# install deps
-uv sync
+### install deps
+`uv sync`
 
-# validate the stack (~1s, no network)
-uv run python scripts/doctor.py
+### validate the stack (~1s, no network)
+`uv run python scripts/doctor.py`
 
-# fetch 30 papers and embed them (~15s)
-uv run python scripts/ingest.py
+### fetch 30 papers and embed them (~15s)
+`uv run python scripts/ingest.py`
 
-# query it
+### query it
+`
 uv run python -c "
 from embx import search
 for r in search.vector_search('low rank adaptation of large language models', k=5):
     print(f\"{r['score']:.4f}  {r['arxiv_id']}  {r['title'][:70]}\")
 "
+`
 
 ## Layout
+
 ```
 embx/
   arxiv.py     Atom API client, rate-limited
