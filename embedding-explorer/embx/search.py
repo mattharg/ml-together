@@ -30,23 +30,18 @@ def _embed_query(query: str, model: str | None = None) -> list[float]:
     be = get_backend(model_name=model)
     return be.embed([query])[0]
 
-
-def vector_search(
-    query: str,
-    *,
-    k: int = 10,
-    model: str | None = None,
-) -> list[dict]:
+def vector_search(query: str, *, k: int = 10, model: str | None = None, con=None) -> list[dict]:
     """Embed the query, rank stored vectors by dot product.
 
-    Vectors are L2-normalized on write, so dot product == cosine.
-    Scoring happens in numpy, not SQL, so this is version-proof.
+    Pass an existing connection via `con` to avoid opening your own.
     """
     model = model or _DEFAULT_MODEL
     be = get_backend(model_name=model)
     qv = np.asarray(be.embed([query], batch_size=1)[0], dtype=np.float32)
 
-    con = connect()
+    own_con = con is None
+    if own_con:
+        con = connect()
     try:
         rows = con.execute(
             """
@@ -59,15 +54,16 @@ def vector_search(
             [model],
         ).fetchall()
     finally:
-        con.close()
+        if own_con:
+            con.close()
 
     if not rows:
         return []
 
     M = np.vstack([np.asarray(r[5], dtype=np.float32) for r in rows])
     scores = M @ qv
-
     order = np.argsort(-scores)[:k]
+
     return [
         {
             "arxiv_id": rows[i][0],
@@ -80,9 +76,8 @@ def vector_search(
         for i in order
     ]
 
-def keyword_search(query: str, *, k: int = 10) -> list[dict]:
-    """Substring/word-match search over titles and abstracts."""
-    # over-fetch: we re-rank in Python, so we need a pool bigger than k
+
+def keyword_search(query: str, *, k: int = 10, con=None) -> list[dict]:
     pool = max(k * 4, 40)
 
     sql = f"""
@@ -99,31 +94,31 @@ def keyword_search(query: str, *, k: int = 10) -> list[dict]:
         LIMIT {int(pool)}
     """
 
-    con = connect()
+    own_con = con is None
+    if own_con:
+        con = connect()
     try:
         rows = con.execute(sql, [query, query, query, query]).fetchall()
     finally:
-        con.close()
+        if own_con:
+            con.close()
 
     results = []
     for r in rows:
         title, abstract = r[1] or "", r[2] or ""
-        # length-normalized scoring: a hit in a short title counts more
-        # than a hit buried in a 900-word abstract
         norm = 1.0 + len(abstract) ** 0.5
-        score = (r[5] * 2.0 + r[6]) / norm
         results.append({
             "arxiv_id": r[0],
             "title": title,
             "abstract": abstract,
             "categories": r[3],
             "published": r[4],
-            "score": score,
+            "score": (r[5] * 2.0 + r[6]) / norm,
         })
 
-    # re-sort by the score we actually report, then truncate
     results.sort(key=lambda x: -x["score"])
     return results[:k]
+
 
 
 def get_result(r: dict, rank: int | None = None) -> SearchResult:

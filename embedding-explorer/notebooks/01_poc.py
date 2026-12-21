@@ -37,7 +37,11 @@ pd.set_option("display.width", 140)
 cfg = yaml.safe_load(open(ROOT / "config.yaml"))
 model = cfg["embedding"]["model_name"]
 
-con = db.connect(read_only=True)
+con = db.connect()
+
+search.vector_search(q, k=8, model=model, con=con)
+search.keyword_search("LoRA", k=5, con=con)
+
 print(f"db    : {db.db_path()}")
 print(f"model : {model}")
 
@@ -156,9 +160,9 @@ for kw in ["LoRA", "adapter", "OPINEL", "transformer"]:
         print("  (no matches)")
 
 # %% [markdown]
-# Notice that `"OPINEL"` (a typo for OPINEL — an author name) returns
-# nothing, while a semantic query for "machine learning" returns articles
-# that mention it once. Keyword search is exact; vector search is fuzzy.
+# Try a nonsense string like `"OPINEL"`. Keyword search returns nothing,
+# because it matches characters exactly. A semantic query for the same
+# concept would still find related papers, because it matches meaning.
 
 # %% [markdown]
 # ## 6. Where the two modes disagree
@@ -295,12 +299,6 @@ else:
 for junk in ["the quick brown fox jumps over the lazy dog",
              "machine learning as an answer to the prime number problem",
              "what is the meaning of life"]:
-    rows = con.execute("""
-        SELECT list_distinct(list_concat(
-            string_split(lower(?), ' ')
-        ))[1]
-    """, [junk]).fetchone()
-    # ^ dummy to show the API; real score below
     hits = search.vector_search(junk, k=5, model=model)
     top = hits[0]["score"] if hits else 0.0
     print(f"{junk[:45]:<45} → best score {top:.4f}, {len(hits)} hits")
