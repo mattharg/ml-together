@@ -4,25 +4,19 @@ Semantic search over arXiv abstracts. Fetch papers, embed them into
 DuckDB, query by meaning rather than keywords.
 
 
-```markdown
 ## Why?
 
-ArXiv has 2M+ papers. Keyword search misses papers that use different vocabulary than your query. Semantic search finds them by matching meaning, not words.
+ArXiv has 2M+ papers. Keyword search misses papers that use different vocabulary to the query. Semantic search finds them by matching meaning, not words.
 
 This project is a minimal, local-first implementation: no API calls, no server, no GPU. Just DuckDB and a 67MB ONNX model.
-```
 
 **A note about the doctor script:**
 
-```markdown
 ## Why `doctor.py`?
 
-Before running ingest, validate that fastembed loads, the model id is correct, and the DuckDB schema exists. Catches configuration errors in ~1 second, instead of after a 9-second arXiv round-trip.
-```
+Before running ingest, use the doctor to validate the fastembed loads, the model id is correct, and the DuckDB schema exists. It catches configuration errors in ~1 second, instead of after a 9-second arXiv round-trip.
 
----
-
-## What it does
+## What embedding-explorer does
 
 1. **Fetch** — pulls papers from the arXiv Atom API
 2. **Embed** — turns title + abstract into a 384-dim vector (ONNX, CPU)
