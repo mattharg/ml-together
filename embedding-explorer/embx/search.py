@@ -82,6 +82,9 @@ def vector_search(
 
 def keyword_search(query: str, *, k: int = 10) -> list[dict]:
     """Substring/word-match search over titles and abstracts."""
+    # over-fetch: we re-rank in Python, so we need a pool bigger than k
+    pool = max(k * 4, 40)
+
     sql = f"""
         SELECT arxiv_id,
                title,
@@ -93,8 +96,7 @@ def keyword_search(query: str, *, k: int = 10) -> list[dict]:
         FROM docs.documents
         WHERE lower(title) LIKE '%' || lower(?) || '%'
            OR lower(abstract) LIKE '%' || lower(?) || '%'
-        ORDER BY (title_hits * 2.0 + abstract_hits) DESC
-        LIMIT {int(k)}
+        LIMIT {int(pool)}
     """
 
     con = connect()
@@ -103,57 +105,25 @@ def keyword_search(query: str, *, k: int = 10) -> list[dict]:
     finally:
         con.close()
 
-    return [
-        {
+    results = []
+    for r in rows:
+        title, abstract = r[1] or "", r[2] or ""
+        # length-normalized scoring: a hit in a short title counts more
+        # than a hit buried in a 900-word abstract
+        norm = 1.0 + len(abstract) ** 0.5
+        score = (r[5] * 2.0 + r[6]) / norm
+        results.append({
             "arxiv_id": r[0],
-            "title": r[1],
-            "abstract": r[2],
+            "title": title,
+            "abstract": abstract,
             "categories": r[3],
             "published": r[4],
-            "score": (r[5] * 2.0 + r[6]) / (1.0 + len(r[2]) ** 0.5),
-        }
-        for r in rows
-    ]
+            "score": score,
+        })
 
-def fused_hybrid(
-    query: str,
-    *,
-    k: int = 10,
-    vec_k: int = 40,
-    kw_k: int = 40,
-    vec_weight: float = 0.7,
-    model: str | None = None,
-) -> list[dict]:
-    """Merge vector + keyword results with weighted score fusion."""
-    vw = vector_search(query, k=vec_k, model=model)
-    kw = keyword_search(query, k=kw_k)
-
-    vs = {r["arxiv_id"]: r["score"] for r in vw}
-    ks = {r["arxiv_id"]: r["score"] for r in kw}
-
-    ids = set(vs) | set(ks)
-    scored = []
-    for aid in ids:
-        s = vec_weight * vs.get(aid, 0.0) + (1.0 - vec_weight) * ks.get(aid, 0.0)
-        src = next((r for r in vw if r["arxiv_id"] == aid), None) or \
-              next((r for r in kw if r["arxiv_id"] == aid), None)
-        scored.append((aid, s, src))
-
-    scored.sort(key=lambda x: -x[1])
-
-    return [
-        {
-            "arxiv_id": aid,
-            "title": src["title"],
-            "abstract": src["abstract"],
-            "categories": src.get("categories", []),
-            "published": src.get("published", ""),
-            "score": s,
-            "match_type": "hybrid",
-        }
-        for aid, s, src in scored[:k]
-    ]
-
+    # re-sort by the score we actually report, then truncate
+    results.sort(key=lambda x: -x["score"])
+    return results[:k]
 
 
 def get_result(r: dict, rank: int | None = None) -> SearchResult:
